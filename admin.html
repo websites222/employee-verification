@@ -44,11 +44,13 @@ button:disabled{opacity:.5;cursor:wait}
 
 <div class="box" id="login">
   <h2 style="font-size:18px">Admin Login</h2>
-  <p class="hint">Is page se data badalne ke liye GitHub token chahiye. Bina token ke koi kuch change nahi kar sakta.</p>
+  <p class="hint">Data encrypted hai. Kholne ke liye GitHub token aur Master Password dono chahiye.</p>
   <label>Repository (owner/repo)</label><input id="repo" value="websites222/employee-verification">
   <label>Branch</label><input id="branch" value="main">
   <label>GitHub Token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
-  <label style="text-transform:none;font-size:14px"><input type="checkbox" id="remember" style="width:auto;margin-right:6px">Is device par yaad rakho</label>
+  <label>Master Password</label><input id="master" type="password" autocomplete="off" placeholder="Master password">
+  <div id="master2Wrap" class="hide"><label>Master Password dobara (sirf pehli baar, data encrypt karne ke liye)</label><input id="master2" type="password" autocomplete="off"></div>
+  <label style="text-transform:none;font-size:14px"><input type="checkbox" id="remember" style="width:auto;margin-right:6px">Repo aur token is device par yaad rakho (master password kabhi save nahi hota)</label>
   <div style="margin-top:14px"><button id="loginBtn">Login</button></div>
   <div class="err" id="loginErr"></div>
   <p class="hint"><b>Token kaise banaye:</b> GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: sirf <i>employee-verification</i>. Permission: <i>Contents → Read and write</i>. Token kisi ko mat dena.</p>
@@ -61,7 +63,7 @@ button:disabled{opacity:.5;cursor:wait}
     <button class="sec" id="csvBtn">Export CSV</button>
   </div>
   <div class="box"><div id="count" class="hint" style="margin:0 0 6px"></div><div id="list"></div></div>
-  <p class="hint">Har Add / Edit / Delete seedha GitHub par save hota hai aur 1-2 minute mein live ho jata hai.</p>
+  <p class="hint">Har Add / Edit / Delete encrypt hokar seedha GitHub par save hota hai aur 1-2 minute mein live ho jata hai. Master password bhoolne par QR dobara nahi ban sakte, use surakshit rakho.</p>
 </div>
 </div>
 
@@ -93,7 +95,7 @@ button:disabled{opacity:.5;cursor:wait}
   <label>Photo</label>
   <input type="file" id="f_file" accept="image/*">
   <input id="f_photo" placeholder="ya Drive link / Drive file ID / https image link" style="margin-top:6px">
-  <div class="hint">File chunoge to wo repo ke <i>photos/</i> folder mein save hogi (auto-resize). Khali chhodo to purani photo rahegi.</div>
+  <div class="hint">File chunoge to wo encrypt hokar save hogi (auto-resize). Khali chhodo to purani photo rahegi.</div>
   <div class="err" id="formErr"></div>
   <div style="margin-top:14px;display:flex;gap:8px"><button id="saveBtn">Save</button><button class="sec" id="cancelBtn">Cancel</button></div>
 </div></div>
@@ -135,14 +137,34 @@ button:disabled{opacity:.5;cursor:wait}
 <script>
 const $ = id => document.getElementById(id);
 const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
-let cfg = null, DATA = {}, editing = null;
+let cfg = null, M = null, SALT = '', DATA = {}, editing = null;
+
+// ---------- crypto ----------
+const te = new TextEncoder(), td = new TextDecoder();
+const b64e = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64u = u => b64e(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha256 = async u => new Uint8Array(await crypto.subtle.digest('SHA-256', u));
+const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
+const lookupOf = async t => hex(await sha256(te.encode('lk:' + t))).slice(0, 32);
+const userKey = async t => crypto.subtle.importKey('raw', await sha256(te.encode('enc:' + t)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function aesEnc(key, u) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, u)); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o; }
+async function aesDec(key, u) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))); }
+async function deriveMaster(pw, saltB64) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64d(saltB64), iterations: 250000, hash: 'SHA-256' }, base, 512));
+  return { mac: await crypto.subtle.importKey('raw', bits.slice(0, 32), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+           adm: await crypto.subtle.importKey('raw', bits.slice(32), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function tokenFor(id) { return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', M.mac, te.encode('tok:' + id)))).slice(0, 22); }
+const encJson = async (key, o) => b64e(await aesEnc(key, te.encode(JSON.stringify(o))));
+const decJson = async (key, s) => JSON.parse(td.decode(await aesDec(key, b64d(s))));
 
 // ---------- helpers ----------
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3500); }
-function enc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
-function dec(b64) { const s = atob(b64.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
+function enc(str) { return b64e(te.encode(str)); }
+function dec(b64) { return td.decode(b64d(b64.replace(/\n/g, ''))); }
 function maskAadhar(a) { const d = String(a || '').replace(/\D/g, ''); return d.length >= 4 ? 'XXXX XXXX ' + d.slice(-4) : ''; }
-function photoSrc(p) { return p ? p : DEFAULT_PHOTO; }
 function driveToUrl(v) {
   v = (v || '').trim(); if (!v) return '';
   if (/^https:\/\/lh3\.googleusercontent\.com\//i.test(v)) return v;
@@ -153,7 +175,7 @@ function driveToUrl(v) {
   return null;
 }
 function siteBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
-function verifyLink(id) { return siteBase() + '?id=' + encodeURIComponent(id); }
+function verifyLink(id) { return siteBase() + '?c=' + DATA[id]._token; }
 
 // ---------- GitHub API ----------
 async function gh(path, method, body, query) {
@@ -167,59 +189,110 @@ async function gh(path, method, body, query) {
   }
   return j;
 }
-async function fetchData() {
-  const j = await gh('data.json', 'GET', null, '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now());
+const refQ = () => '?ref=' + encodeURIComponent(cfg.branch);
+async function fetchFile() {
+  const j = await gh('data.json', 'GET', null, refQ() + '&t=' + Date.now());
   if (!j) throw new Error('data.json repo mein nahi mila.');
-  return { sha: j.sha, data: JSON.parse(dec(j.content)) };
+  return { sha: j.sha, obj: JSON.parse(dec(j.content)) };
 }
-// Always re-read latest data.json, apply change, commit.
-async function commit(mutator, message) {
-  const cur = await fetchData();
-  mutator(cur.data);
-  const sorted = {}; Object.keys(cur.data).sort().forEach(k => sorted[k] = cur.data[k]);
-  await gh('data.json', 'PUT', { message, content: enc(JSON.stringify(sorted, null, 1)), sha: cur.sha, branch: cfg.branch });
-  DATA = sorted;
+async function putFile(obj, sha) { await gh('data.json', 'PUT', { message: 'Update', content: enc(JSON.stringify(obj)), sha, branch: cfg.branch }); }
+async function putBinary(path, u8) {
+  const old = await gh(path, 'GET', null, refQ());
+  await gh(path, 'PUT', { message: 'Update', content: b64e(u8), sha: old ? old.sha : undefined, branch: cfg.branch });
 }
-async function uploadPhoto(id, file) {
-  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Photo padh nahi paye.')); i.src = URL.createObjectURL(file); });
-  const s = Math.min(1, 700 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  const b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1];
-  const path = 'photos/' + id + '.jpg';
-  const old = await gh(path, 'GET', null, '?ref=' + encodeURIComponent(cfg.branch));
-  await gh(path, 'PUT', { message: 'Photo ' + id, content: b64, sha: old ? old.sha : undefined, branch: cfg.branch });
-  return path + '?v=' + Date.now();
+async function delFile(path) { const o = await gh(path, 'GET', null, refQ()); if (o) await gh(path, 'DELETE', { message: 'Update', sha: o.sha, branch: cfg.branch }); }
+
+async function loadAll(obj) {
+  DATA = {};
+  for (const [lk, en] of Object.entries(obj.e || {})) {
+    try {
+      const id = (await decJson(M.adm, en.a)).id, token = await tokenFor(id);
+      const rec = await decJson(await userKey(token), en.u); rec._token = token; rec._lk = lk; DATA[id] = rec;
+    } catch (e) { /* skip unreadable */ }
+  }
+}
+function clean(rec) { const o = Object.assign({}, rec); delete o._token; delete o._lk; return o; }
+async function upsert(id, rec, photoBytes) {
+  const token = await tokenFor(id), lk = await lookupOf(token), key = await userKey(token);
+  if (photoBytes) { await putBinary('p/' + lk + '.bin', await aesEnc(key, photoBytes)); rec.photo = 'enc'; }
+  const cur = await fetchFile(), o = cur.obj; o.e = o.e || {};
+  o.e[lk] = { u: await encJson(key, clean(rec)), a: await encJson(M.adm, { id }) };
+  await putFile(o, cur.sha);
+  rec._token = token; rec._lk = lk; DATA[id] = rec;
+}
+async function removeEmp(id) {
+  const lk = DATA[id]._lk, cur = await fetchFile(), o = cur.obj;
+  delete o.e[lk]; await putFile(o, cur.sha);
+  try { await delFile('p/' + lk + '.bin'); } catch (e) {}
+  delete DATA[id];
+}
+async function photoBytesOf(rec) {
+  const r = await fetch(siteBase() + 'p/' + rec._lk + '.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('photo nahi mili');
+  return aesDec(await userKey(rec._token), new Uint8Array(await r.arrayBuffer()));
+}
+function resizeToJpegBytes(file) {
+  return new Promise((res, rej) => {
+    const i = new Image(); i.onload = () => {
+      const s = Math.min(1, 700 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+      c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      res(b64d(c.toDataURL('image/jpeg', 0.85).split(',')[1]));
+    }; i.onerror = () => rej(new Error('Photo padh nahi paye.')); i.src = URL.createObjectURL(file);
+  });
 }
 
-// ---------- login ----------
+// ---------- login / migration ----------
+async function migrate(old, sha, pw) {
+  SALT = b64e(crypto.getRandomValues(new Uint8Array(16))); M = await deriveMaster(pw, SALT);
+  const e = {}, ids = Object.keys(old); let n = 0;
+  for (const id of ids) {
+    n++; $('loginErr').textContent = 'Encrypt ho raha hai... ' + n + '/' + ids.length;
+    const r = old[id], token = await tokenFor(id), lk = await lookupOf(token), key = await userKey(token);
+    const rec = Object.assign({}, r, { empId: r.empId || id, photo: '', photoUrl: '' });
+    const ph = r.photo || '';
+    if (ph && !/^https:\/\//i.test(ph)) {
+      try { const rr = await fetch(siteBase() + ph.split('?')[0], { cache: 'no-cache' }); if (rr.ok) { await putBinary('p/' + lk + '.bin', await aesEnc(key, new Uint8Array(await rr.arrayBuffer()))); rec.photo = 'enc'; } } catch (x) {}
+    } else if (ph) rec.photoUrl = ph;
+    e[lk] = { u: await encJson(key, rec), a: await encJson(M.adm, { id }) };
+  }
+  const o = { v: 2, salt: SALT, chk: await encJson(M.adm, { ok: 1 }), e };
+  await putFile(o, sha);
+  await loadAll(o);
+}
 async function login() {
   $('loginErr').textContent = '';
-  const repo = $('repo').value.trim(), branch = $('branch').value.trim() || 'main', token = $('token').value.trim();
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('loginErr').textContent = 'Repo (owner/repo) aur token dono chahiye.'; return; }
-  cfg = { repo, branch, token };
-  $('loginBtn').disabled = true;
+  const repo = $('repo').value.trim(), branch = $('branch').value.trim() || 'main', token = $('token').value.trim(), pw = $('master').value;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token || !pw) { $('loginErr').textContent = 'Repo, token aur master password teeno chahiye.'; return; }
+  cfg = { repo, branch, token }; $('loginBtn').disabled = true;
   try {
-    DATA = (await fetchData()).data;
+    const cur = await fetchFile();
+    if (!cur.obj.v) {                      // old plain-text data.json -> encrypt it now
+      $('master2Wrap').classList.remove('hide');
+      if (pw.length < 8) throw new Error('Master password kam se kam 8 akshar ka rakho.');
+      if ($('master2').value !== pw) throw new Error('data.json abhi encrypt nahi hai. Master password dobara (neeche) wahi likho, phir Login dabao.');
+      await migrate(cur.obj, cur.sha, pw); toast('Data encrypt ho gaya.');
+    } else {
+      SALT = cur.obj.salt; M = await deriveMaster(pw, SALT);
+      try { await decJson(M.adm, cur.obj.chk); } catch (e) { throw new Error('Master password galat hai.'); }
+      await loadAll(cur.obj);
+    }
     const store = $('remember').checked ? localStorage : sessionStorage;
-    localStorage.removeItem('ev_cfg'); sessionStorage.removeItem('ev_cfg');
-    store.setItem('ev_cfg', JSON.stringify(cfg));
-    showApp();
-  } catch (e) { cfg = null; $('loginErr').textContent = e.message; }
+    localStorage.removeItem('ev_cfg'); sessionStorage.removeItem('ev_cfg'); store.setItem('ev_cfg', JSON.stringify(cfg));
+    $('master').value = ''; $('master2').value = ''; showApp();
+  } catch (e) { cfg = null; M = null; $('loginErr').textContent = e.message; }
   $('loginBtn').disabled = false;
 }
 function showApp() { $('login').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); render(); }
-function logout() { localStorage.removeItem('ev_cfg'); sessionStorage.removeItem('ev_cfg'); location.reload(); }
+function logout() { location.reload(); }
 
 // ---------- list ----------
 function render() {
   const q = $('q').value.trim().toLowerCase();
-  const ids = Object.keys(DATA).filter(id => { const d = DATA[id]; return !q || (id + ' ' + d.name + ' ' + d.designation).toLowerCase().includes(q); });
+  const ids = Object.keys(DATA).sort().filter(id => { const d = DATA[id]; return !q || (id + ' ' + d.name + ' ' + d.designation).toLowerCase().includes(q); });
   $('count').textContent = ids.length + ' of ' + Object.keys(DATA).length + ' employees';
   const list = $('list'); list.innerHTML = '';
   ids.forEach(id => {
     const d = DATA[id], r = document.createElement('div'); r.className = 'row';
-    const im = document.createElement('img'); im.src = photoSrc(d.photo); im.onerror = () => { im.onerror = null; im.src = DEFAULT_PHOTO; };
+    const im = document.createElement('img'); im.src = DEFAULT_PHOTO;
     const info = document.createElement('div'); info.className = 'info';
     const n = document.createElement('div'); n.className = 'n'; n.textContent = d.name || '(no name)';
     const b = document.createElement('span'); const ok = String(d.status).toLowerCase() === 'verified'; b.className = 'badge ' + (ok ? 'ok' : 'no'); b.textContent = d.status || 'Unverified'; n.appendChild(b);
@@ -244,8 +317,7 @@ function openForm(id) {
   F.forEach(k => $('f_' + k).value = d[k] || '');
   if (!id) { $('f_office').value = (Object.values(DATA)[0] || {}).office || ''; $('f_dept').value = 'MVVNL'; $('f_issueDate').value = '01/01/2025'; }
   $('f_aadhar').value = ''; $('aadharHint').textContent = id && d.aadhar ? 'Abhi: ' + d.aadhar + ' (badalna ho tabhi naya likho)' : 'Save par XXXX XXXX 1234 ban jayega, poora number save nahi hota.';
-  $('f_photo').value = '';
-  $('formModal').classList.add('on');
+  $('f_photo').value = ''; $('formModal').classList.add('on');
 }
 function closeForm() { $('formModal').classList.remove('on'); }
 async function saveForm() {
@@ -258,18 +330,20 @@ async function saveForm() {
   const aRaw = $('f_aadhar').value.replace(/\D/g, '');
   if ($('f_aadhar').value.trim() && aRaw.length !== 12) return err('Aadhar 12 digit ka hona chahiye.');
   const dobV = $('f_dob').value.trim(); if (dobV && !/^\d{2}-\d{2}-\d{4}$/.test(dobV)) return err('DOB DD-MM-YYYY format mein likho.');
-  let photo = driveToUrl($('f_photo').value); if (photo === null) return err('Photo link samajh nahi aaya.');
+  const link = driveToUrl($('f_photo').value); if (link === null) return err('Photo link samajh nahi aaya.');
   try {
     const file = $('f_file').files[0];
-    if (file) { $('saveBtn').textContent = 'Uploading photo...'; photo = await uploadPhoto(id, file); }
+    const bytes = file ? await resizeToJpegBytes(file) : null;
     $('saveBtn').textContent = 'Saving...';
     const old = DATA[id] || {};
     const rec = { empId: id, name, father: $('f_father').value.trim(), designation: $('f_designation').value.trim(), dob: dobV,
       address: $('f_address').value.trim(), office: $('f_office').value.trim(),
       aadhar: aRaw ? maskAadhar(aRaw) : (old.aadhar || ''), phone: $('f_phone').value.trim(), email: $('f_email').value.trim(),
       cardNo: $('f_cardNo').value.trim(), dept: $('f_dept').value.trim(), issueDate: $('f_issueDate').value.trim(), appDate: $('f_appDate').value.trim(),
-      status: $('f_status').value, photo: photo || old.photo || '' };
-    await commit(d => { d[id] = rec; }, (editing ? 'Update ' : 'Add ') + id);
+      status: $('f_status').value, photo: old.photo || '', photoUrl: old.photoUrl || '' };
+    if (link && !bytes) { rec.photoUrl = link; rec.photo = ''; }
+    await upsert(id, rec, bytes);
+    if (bytes) rec.photoUrl = '';
     closeForm(); render(); toast('Save ho gaya. 1-2 minute mein live.');
   } catch (e) { err(e.message); }
   $('saveBtn').textContent = 'Save'; $('saveBtn').disabled = false;
@@ -279,28 +353,21 @@ async function saveForm() {
 async function delEmp(id) {
   const d = DATA[id];
   if (!confirm('Delete karna hai?\n\n' + d.name + ' (' + id + ')\n\nIska QR "Employee Not Found" dikhayega.')) return;
-  try {
-    await commit(x => { delete x[id]; }, 'Delete ' + id);
-    if (d.photo && d.photo.startsWith('photos/')) {
-      try { const p = 'photos/' + id + '.jpg', o = await gh(p, 'GET', null, '?ref=' + encodeURIComponent(cfg.branch)); if (o) await gh(p, 'DELETE', { message: 'Delete photo ' + id, sha: o.sha, branch: cfg.branch }); } catch (e) {}
-    }
-    render(); toast('Delete ho gaya.');
-  } catch (e) { toast(e.message); }
+  try { await removeEmp(id); render(); toast('Delete ho gaya.'); } catch (e) { toast(e.message); }
 }
 
 // ---------- QR / CSV ----------
 function openQR(id) {
   const link = verifyLink(id), img = 'https://quickchart.io/qr?size=400&margin=2&text=' + encodeURIComponent(link);
-  $('qrTitle').textContent = DATA[id].name + ' (' + id + ')'; $('qrImg').src = img; $('qrLink').textContent = link; $('qrDl').href = img; $('qrDl').download = 'QR_' + id + '.png';
+  $('qrTitle').textContent = DATA[id].name; $('qrImg').src = img; $('qrLink').textContent = link; $('qrDl').href = img; $('qrDl').download = 'QR_' + id + '.png';
   $('qrModal').classList.add('on');
 }
 function csv() {
-  const cols = ['empId', 'name', 'father', 'designation', 'dob', 'address', 'office', 'aadhar', 'phone', 'email', 'status', 'photo'];
+  const cols = ['empId', 'name', 'father', 'designation', 'dob', 'address', 'office', 'aadhar', 'phone', 'email', 'status', 'cardNo', 'dept', 'issueDate', 'appDate', 'link'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const out = [cols.join(',')].concat(Object.values(DATA).map(d => cols.map(c => q(d[c])).join(',')));
+  const out = [cols.join(',')].concat(Object.keys(DATA).sort().map(id => cols.map(c => q(c === 'link' ? verifyLink(id) : DATA[id][c])).join(',')));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv' })); a.download = 'employees.csv'; a.click();
 }
-
 
 // ================= ID CARD =================
 const CW = 1040, CH = 656, RED = '#E21F26';
@@ -335,7 +402,7 @@ function openCard(id) {
   cardCur = id; cardSvg = null; $('cardErr').textContent = ''; $('cardOut').classList.add('hide');
   $('c_aadhar').value = ''; $('c_sign').value = ''; $('c_photo').value = '';
   const d = DATA[id]; $('cardTitle').textContent = 'ID Card - ' + d.name + ' (' + id + ')';
-  $('c_photoWrap').classList.toggle('hide', !!(d.photo && !/^https:\/\//i.test(d.photo)));
+  $('c_photoWrap').classList.toggle('hide', d.photo === 'enc');
   authStatusRefresh(); $('cardModal').classList.add('on');
 }
 function qrRects(text, x, y, size) {
@@ -400,9 +467,12 @@ async function genCard() {
     A.logo = await urlToDataUrl('logo_red.png');
     const pf = $('c_photo').files[0];
     if (pf) A.photo = await fileToDataUrl(pf, 700);
-    else {
-      const src = d.photo || ''; if (!src) return e('Is employee ki photo nahi hai. Photo file chuno ya pehle Edit se photo daalo.');
-      try { A.photo = await urlToDataUrl(src); } catch (x) { $('c_photoWrap').classList.remove('hide'); return e('Ye photo yahan se load nahi hui (Drive link). Upar "Photo (file)" mein photo chuno.'); }
+    else if (d.photo === 'enc') {
+      try { const by = await photoBytesOf(DATA[id]); A.photo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([by], { type: 'image/jpeg' })); }); }
+      catch (x) { $('c_photoWrap').classList.remove('hide'); return e('Photo load nahi hui. "Photo (file)" mein photo chuno.'); }
+    } else {
+      const src = d.photoUrl || ''; if (!src) { $('c_photoWrap').classList.remove('hide'); return e('Is employee ki photo nahi hai. "Photo (file)" chuno ya Edit se photo daalo.'); }
+      try { A.photo = await urlToDataUrl(src); } catch (x) { $('c_photoWrap').classList.remove('hide'); return e('Ye photo yahan se load nahi hui (Drive link). "Photo (file)" mein photo chuno.'); }
     }
     const sf = $('c_sign').files[0]; A.sign = sf ? await fileToDataUrl(sf, 700) : '';
     A.auth = localStorage.getItem('ev_authsign') || '';
@@ -432,11 +502,10 @@ $('authFile').onchange = async () => { const f = $('authFile').files[0]; if (!f)
 // ---------- wire up ----------
 $('loginBtn').onclick = login; $('logout').onclick = logout; $('addBtn').onclick = () => openForm(null); $('csvBtn').onclick = csv;
 $('saveBtn').onclick = saveForm; $('cancelBtn').onclick = closeForm; $('qrClose').onclick = () => $('qrModal').classList.remove('on');
-$('q').oninput = render; $('token').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-(async function () {
-  const saved = localStorage.getItem('ev_cfg') || sessionStorage.getItem('ev_cfg');
-  if (!saved) return;
-  try { cfg = JSON.parse(saved); DATA = (await fetchData()).data; showApp(); } catch (e) { cfg = null; $('loginErr').textContent = e.message; }
+$('q').oninput = render; $('master').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+(function () {
+  const saved = localStorage.getItem('ev_cfg') || sessionStorage.getItem('ev_cfg'); if (!saved) return;
+  try { const c = JSON.parse(saved); $('repo').value = c.repo; $('branch').value = c.branch; $('token').value = c.token; $('remember').checked = !!localStorage.getItem('ev_cfg'); } catch (e) {}
 })();
 </script>
 </body>

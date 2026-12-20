@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f4e9c">
 <title>UPPCL Employee Verification</title>
 <link rel="icon" href="favicon.png">
@@ -43,23 +45,26 @@ main{padding:0 14px 20px;margin-top:-64px}
   <div class="foot">This is a system-generated verification of the UPPCL employee ID card.</div>
 </div>
 <script>
-const DATA_URL = 'data.json';   // made by convert.py from the Excel sheet
 const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
 const card = document.getElementById('card');
+const te = new TextEncoder(), td = new TextDecoder();
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
+const sha256 = async u => new Uint8Array(await crypto.subtle.digest('SHA-256', u));
+async function keyOf(token) { return crypto.subtle.importKey('raw', await sha256(te.encode('enc:' + token)), 'AES-GCM', false, ['decrypt']); }
+async function decrypt(key, u) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))); }
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
 function showMessage(title, msg) {
   card.innerHTML = '';
   const m = el('div', 'msg'); m.appendChild(el('b', null, title)); m.appendChild(document.createTextNode(msg));
   card.appendChild(m);
 }
-
-function render(d) {
+function render(d, photoSrc) {
   card.innerHTML = '';
   const img = el('img', 'photo'); img.alt = 'Employee Photo';
   img.onerror = () => { img.onerror = null; img.src = DEFAULT_PHOTO; };
-  img.src = d.photo || DEFAULT_PHOTO;
+  img.src = photoSrc || DEFAULT_PHOTO;
   card.appendChild(img);
   card.appendChild(el('div', 'name', d.name || 'N/A'));
   card.appendChild(el('div', 'desig', d.designation || ''));
@@ -80,13 +85,20 @@ function render(d) {
 }
 
 (async function () {
-  const id = (new URLSearchParams(location.search).get('id') || '').trim();
-  if (!id) return showMessage('Invalid Link', 'Employee ID missing. Please scan the QR code on the ID card again.');
+  const token = (new URLSearchParams(location.search).get('c') || '').trim();
+  if (!token) return showMessage('Invalid Link', 'Please scan the QR code on the ID card.');
   try {
-    const res = await fetch(DATA_URL, { cache: 'no-cache' });
-    const all = await res.json();
-    const d = Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
-    if (d) render(d); else showMessage('Employee Not Found', 'No record found for ID ' + id + '. This ID card may not be valid.');
+    const lk = hex(await sha256(te.encode('lk:' + token))).slice(0, 32);
+    const all = await (await fetch('data.json', { cache: 'no-cache' })).json();
+    const en = all.e && Object.prototype.hasOwnProperty.call(all.e, lk) ? all.e[lk] : null;
+    if (!en) return showMessage('Employee Not Found', 'This ID card may not be valid.');
+    const key = await keyOf(token);
+    let d; try { d = JSON.parse(td.decode(await decrypt(key, b64d(en.u)))); } catch (e) { return showMessage('Employee Not Found', 'This ID card may not be valid.'); }
+    let photo = d.photoUrl || '';
+    if (d.photo === 'enc') {
+      try { const r = await fetch('p/' + lk + '.bin', { cache: 'no-cache' }); photo = URL.createObjectURL(new Blob([await decrypt(key, new Uint8Array(await r.arrayBuffer()))], { type: 'image/jpeg' })); } catch (e) { photo = ''; }
+    }
+    render(d, photo);
   } catch (e) {
     showMessage('Unable to Load', 'Could not fetch employee details. Please check your internet connection and try again.');
   }
