@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>UPPCL Employee Admin</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#eef2f7;color:#222}
+.bar{background:#fff;border-bottom:3px solid #f39200;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar img{height:40px}.bar h1{font-size:18px;flex:1;color:#1f4e9c}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:18px}
+label{display:block;font-size:12px;color:#667;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cdd5df;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:64px;resize:vertical}
+button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:#1f4e9c;color:#fff;font-weight:600}
+button.sec{background:#e4e9f0;color:#223}button.del{background:#e53935}button.sm{padding:6px 12px;font-size:13px}
+button:disabled{opacity:.5;cursor:wait}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{flex:1;min-width:160px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #eef1f5}
+.row:last-child{border-bottom:0}
+.row img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#e3e8ee;flex:none}
+.row .info{flex:1;min-width:0}.row .n{font-weight:700}.row .s{font-size:13px;color:#667;word-break:break-word}
+.row .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;color:#fff;font-weight:700;margin-left:6px;vertical-align:middle}
+.badge.ok{background:#2e9e4f}.badge.no{background:#e53935}
+.hint{font-size:13px;color:#667;margin-top:8px;line-height:1.5}
+.err{color:#c62828;font-size:14px;margin-top:10px;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:5}
+.modal.on{display:flex}.modal .box{width:100%;max-width:560px;margin:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .btns{width:100%;justify-content:flex-start}}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#223;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:9;max-width:90%}
+.hide{display:none!important}
+.qr{text-align:center}.qr img{width:240px;height:240px;margin:10px auto;display:block}.qr .lnk{font-size:12px;word-break:break-all;color:#456}
+</style>
+</head>
+<body>
+<div class="bar"><img src="logo.png" alt=""><h1>Employee Admin</h1><button class="sec sm hide" id="logout">Logout</button></div>
+<div class="wrap">
+
+<div class="box" id="login">
+  <h2 style="font-size:18px">Admin Login</h2>
+  <p class="hint">Is page se data badalne ke liye GitHub token chahiye. Bina token ke koi kuch change nahi kar sakta.</p>
+  <label>Repository (owner/repo)</label><input id="repo" value="websites222/employee-verification">
+  <label>Branch</label><input id="branch" value="main">
+  <label>GitHub Token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label style="text-transform:none;font-size:14px"><input type="checkbox" id="remember" style="width:auto;margin-right:6px">Is device par yaad rakho</label>
+  <div style="margin-top:14px"><button id="loginBtn">Login</button></div>
+  <div class="err" id="loginErr"></div>
+  <p class="hint"><b>Token kaise banaye:</b> GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: sirf <i>employee-verification</i>. Permission: <i>Contents → Read and write</i>. Token kisi ko mat dena.</p>
+</div>
+
+<div id="app" class="hide">
+  <div class="tools">
+    <input id="q" placeholder="Search name / ID / designation">
+    <button id="addBtn">+ Add Employee</button>
+    <button class="sec" id="csvBtn">Export CSV</button>
+  </div>
+  <div class="box"><div id="count" class="hint" style="margin:0 0 6px"></div><div id="list"></div></div>
+  <p class="hint">Har Add / Edit / Delete seedha GitHub par save hota hai aur 1-2 minute mein live ho jata hai.</p>
+</div>
+</div>
+
+<div class="modal" id="formModal"><div class="box">
+  <h2 id="formTitle" style="font-size:18px">Add Employee</h2>
+  <div class="two">
+    <div><label>Employee ID *</label><input id="f_id" inputmode="numeric"></div>
+    <div><label>Status</label><select id="f_status"><option>Verified</option><option>Unverified</option></select></div>
+  </div>
+  <label>Name *</label><input id="f_name">
+  <label>Father's Name</label><input id="f_father">
+  <div class="two">
+    <div><label>Designation</label><input id="f_designation"></div>
+    <div><label>Date of Birth (DD-MM-YYYY)</label><input id="f_dob" placeholder="30-06-1993"></div>
+  </div>
+  <label>Address</label><textarea id="f_address"></textarea>
+  <label>Office Address</label><textarea id="f_office"></textarea>
+  <div class="two">
+    <div><label>Aadhar (12 digit)</label><input id="f_aadhar" inputmode="numeric" placeholder=""><div class="hint" id="aadharHint" style="margin-top:2px"></div></div>
+    <div><label>Phone</label><input id="f_phone" inputmode="tel"></div>
+  </div>
+  <label>Official Email</label><input id="f_email" type="email">
+  <label>Photo</label>
+  <input type="file" id="f_file" accept="image/*">
+  <input id="f_photo" placeholder="ya Drive link / Drive file ID / https image link" style="margin-top:6px">
+  <div class="hint">File chunoge to wo repo ke <i>photos/</i> folder mein save hogi (auto-resize). Khali chhodo to purani photo rahegi.</div>
+  <div class="err" id="formErr"></div>
+  <div style="margin-top:14px;display:flex;gap:8px"><button id="saveBtn">Save</button><button class="sec" id="cancelBtn">Cancel</button></div>
+</div></div>
+
+<div class="modal" id="qrModal"><div class="box qr">
+  <h2 id="qrTitle" style="font-size:18px"></h2>
+  <img id="qrImg" alt="QR">
+  <div class="lnk" id="qrLink"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><a id="qrDl" download="qr.png" target="_blank"><button>Download QR</button></a><button class="sec" id="qrClose">Close</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
+let cfg = null, DATA = {}, editing = null;
+
+// ---------- helpers ----------
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3500); }
+function enc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function dec(b64) { const s = atob(b64.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))); }
+function maskAadhar(a) { const d = String(a || '').replace(/\D/g, ''); return d.length >= 4 ? 'XXXX XXXX ' + d.slice(-4) : ''; }
+function photoSrc(p) { return p ? p : DEFAULT_PHOTO; }
+function driveToUrl(v) {
+  v = (v || '').trim(); if (!v) return '';
+  if (/^https:\/\/lh3\.googleusercontent\.com\//i.test(v)) return v;
+  let m = v.match(/\/d\/([\w-]{20,})/) || v.match(/[?&]id=([\w-]{20,})/);
+  if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1000';
+  if (/^[\w-]{25,}$/.test(v)) return 'https://lh3.googleusercontent.com/d/' + v + '=w1000';
+  if (/^https:\/\//i.test(v)) return v;
+  return null;
+}
+function siteBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
+function verifyLink(id) { return siteBase() + '?id=' + encodeURIComponent(id); }
+
+// ---------- GitHub API ----------
+async function gh(path, method, body, query) {
+  const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + path + (query || '');
+  const r = await fetch(url, { method: method || 'GET', headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 404 && method !== 'PUT') return null;
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = r.status === 401 ? 'Token galat ya expire ho gaya.' : r.status === 403 ? 'Token ko is repo par Contents: Read and write permission chahiye.' : r.status === 409 || r.status === 422 ? 'Conflict: kisi aur ne bhi abhi data badla. Dobara try karo.' : (j.message || 'GitHub error ' + r.status);
+    throw new Error(msg);
+  }
+  return j;
+}
+async function fetchData() {
+  const j = await gh('data.json', 'GET', null, '?ref=' + encodeURIComponent(cfg.branch) + '&t=' + Date.now());
+  if (!j) throw new Error('data.json repo mein nahi mila.');
+  return { sha: j.sha, data: JSON.parse(dec(j.content)) };
+}
+// Always re-read latest data.json, apply change, commit.
+async function commit(mutator, message) {
+  const cur = await fetchData();
+  mutator(cur.data);
+  const sorted = {}; Object.keys(cur.data).sort().forEach(k => sorted[k] = cur.data[k]);
+  await gh('data.json', 'PUT', { message, content: enc(JSON.stringify(sorted, null, 1)), sha: cur.sha, branch: cfg.branch });
+  DATA = sorted;
+}
+async function uploadPhoto(id, file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Photo padh nahi paye.')); i.src = URL.createObjectURL(file); });
+  const s = Math.min(1, 700 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  const path = 'photos/' + id + '.jpg';
+  const old = await gh(path, 'GET', null, '?ref=' + encodeURIComponent(cfg.branch));
+  await gh(path, 'PUT', { message: 'Photo ' + id, content: b64, sha: old ? old.sha : undefined, branch: cfg.branch });
+  return path + '?v=' + Date.now();
+}
+
+// ---------- login ----------
+async function login() {
+  $('loginErr').textContent = '';
+  const repo = $('repo').value.trim(), branch = $('branch').value.trim() || 'main', token = $('token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { $('loginErr').textContent = 'Repo (owner/repo) aur token dono chahiye.'; return; }
+  cfg = { repo, branch, token };
+  $('loginBtn').disabled = true;
+  try {
+    DATA = (await fetchData()).data;
+    const store = $('remember').checked ? localStorage : sessionStorage;
+    localStorage.removeItem('ev_cfg'); sessionStorage.removeItem('ev_cfg');
+    store.setItem('ev_cfg', JSON.stringify(cfg));
+    showApp();
+  } catch (e) { cfg = null; $('loginErr').textContent = e.message; }
+  $('loginBtn').disabled = false;
+}
+function showApp() { $('login').classList.add('hide'); $('app').classList.remove('hide'); $('logout').classList.remove('hide'); render(); }
+function logout() { localStorage.removeItem('ev_cfg'); sessionStorage.removeItem('ev_cfg'); location.reload(); }
+
+// ---------- list ----------
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const ids = Object.keys(DATA).filter(id => { const d = DATA[id]; return !q || (id + ' ' + d.name + ' ' + d.designation).toLowerCase().includes(q); });
+  $('count').textContent = ids.length + ' of ' + Object.keys(DATA).length + ' employees';
+  const list = $('list'); list.innerHTML = '';
+  ids.forEach(id => {
+    const d = DATA[id], r = document.createElement('div'); r.className = 'row';
+    const im = document.createElement('img'); im.src = photoSrc(d.photo); im.onerror = () => { im.onerror = null; im.src = DEFAULT_PHOTO; };
+    const info = document.createElement('div'); info.className = 'info';
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = d.name || '(no name)';
+    const b = document.createElement('span'); const ok = String(d.status).toLowerCase() === 'verified'; b.className = 'badge ' + (ok ? 'ok' : 'no'); b.textContent = d.status || 'Unverified'; n.appendChild(b);
+    const s = document.createElement('div'); s.className = 's'; s.textContent = id + ' · ' + (d.designation || '');
+    info.append(n, s);
+    const btns = document.createElement('div'); btns.className = 'btns';
+    [['Edit', 'sec', () => openForm(id)], ['QR', 'sec', () => openQR(id)], ['Delete', 'del', () => delEmp(id)]].forEach(([t, c, f]) => {
+      const x = document.createElement('button'); x.textContent = t; x.className = 'sm ' + c; x.onclick = f; btns.appendChild(x);
+    });
+    r.append(im, info, btns); list.appendChild(r);
+  });
+}
+
+// ---------- add / edit ----------
+const F = ['name', 'father', 'designation', 'dob', 'address', 'office', 'phone', 'email'];
+function openForm(id) {
+  editing = id || null; $('formErr').textContent = ''; $('f_file').value = '';
+  const d = id ? DATA[id] : {};
+  $('formTitle').textContent = id ? 'Edit Employee' : 'Add Employee';
+  $('f_id').value = id || ''; $('f_id').disabled = !!id;
+  $('f_status').value = d.status === 'Unverified' ? 'Unverified' : 'Verified';
+  F.forEach(k => $('f_' + k).value = d[k] || '');
+  if (!id) $('f_office').value = (Object.values(DATA)[0] || {}).office || '';
+  $('f_aadhar').value = ''; $('aadharHint').textContent = id && d.aadhar ? 'Abhi: ' + d.aadhar + ' (badalna ho tabhi naya likho)' : 'Save par XXXX XXXX 1234 ban jayega, poora number save nahi hota.';
+  $('f_photo').value = '';
+  $('formModal').classList.add('on');
+}
+function closeForm() { $('formModal').classList.remove('on'); }
+async function saveForm() {
+  const err = m => { $('formErr').textContent = m; $('saveBtn').disabled = false; };
+  $('formErr').textContent = ''; $('saveBtn').disabled = true;
+  const id = $('f_id').value.trim();
+  if (!/^\d{4,12}$/.test(id)) return err('Employee ID sirf number hona chahiye.');
+  if (!editing && DATA[id]) return err('Ye ID pehle se hai. Edit use karo.');
+  const name = $('f_name').value.trim(); if (!name) return err('Name zaroori hai.');
+  const aRaw = $('f_aadhar').value.replace(/\D/g, '');
+  if ($('f_aadhar').value.trim() && aRaw.length !== 12) return err('Aadhar 12 digit ka hona chahiye.');
+  const dobV = $('f_dob').value.trim(); if (dobV && !/^\d{2}-\d{2}-\d{4}$/.test(dobV)) return err('DOB DD-MM-YYYY format mein likho.');
+  let photo = driveToUrl($('f_photo').value); if (photo === null) return err('Photo link samajh nahi aaya.');
+  try {
+    const file = $('f_file').files[0];
+    if (file) { $('saveBtn').textContent = 'Uploading photo...'; photo = await uploadPhoto(id, file); }
+    $('saveBtn').textContent = 'Saving...';
+    const old = DATA[id] || {};
+    const rec = { empId: id, name, father: $('f_father').value.trim(), designation: $('f_designation').value.trim(), dob: dobV,
+      address: $('f_address').value.trim(), office: $('f_office').value.trim(),
+      aadhar: aRaw ? maskAadhar(aRaw) : (old.aadhar || ''), phone: $('f_phone').value.trim(), email: $('f_email').value.trim(),
+      status: $('f_status').value, photo: photo || old.photo || '' };
+    await commit(d => { d[id] = rec; }, (editing ? 'Update ' : 'Add ') + id);
+    closeForm(); render(); toast('Save ho gaya. 1-2 minute mein live.');
+  } catch (e) { err(e.message); }
+  $('saveBtn').textContent = 'Save'; $('saveBtn').disabled = false;
+}
+
+// ---------- delete ----------
+async function delEmp(id) {
+  const d = DATA[id];
+  if (!confirm('Delete karna hai?\n\n' + d.name + ' (' + id + ')\n\nIska QR "Employee Not Found" dikhayega.')) return;
+  try {
+    await commit(x => { delete x[id]; }, 'Delete ' + id);
+    if (d.photo && d.photo.startsWith('photos/')) {
+      try { const p = 'photos/' + id + '.jpg', o = await gh(p, 'GET', null, '?ref=' + encodeURIComponent(cfg.branch)); if (o) await gh(p, 'DELETE', { message: 'Delete photo ' + id, sha: o.sha, branch: cfg.branch }); } catch (e) {}
+    }
+    render(); toast('Delete ho gaya.');
+  } catch (e) { toast(e.message); }
+}
+
+// ---------- QR / CSV ----------
+function openQR(id) {
+  const link = verifyLink(id), img = 'https://quickchart.io/qr?size=400&margin=2&text=' + encodeURIComponent(link);
+  $('qrTitle').textContent = DATA[id].name + ' (' + id + ')'; $('qrImg').src = img; $('qrLink').textContent = link; $('qrDl').href = img; $('qrDl').download = 'QR_' + id + '.png';
+  $('qrModal').classList.add('on');
+}
+function csv() {
+  const cols = ['empId', 'name', 'father', 'designation', 'dob', 'address', 'office', 'aadhar', 'phone', 'email', 'status', 'photo'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const out = [cols.join(',')].concat(Object.values(DATA).map(d => cols.map(c => q(d[c])).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv' })); a.download = 'employees.csv'; a.click();
+}
+
+// ---------- wire up ----------
+$('loginBtn').onclick = login; $('logout').onclick = logout; $('addBtn').onclick = () => openForm(null); $('csvBtn').onclick = csv;
+$('saveBtn').onclick = saveForm; $('cancelBtn').onclick = closeForm; $('qrClose').onclick = () => $('qrModal').classList.remove('on');
+$('q').oninput = render; $('token').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+(async function () {
+  const saved = localStorage.getItem('ev_cfg') || sessionStorage.getItem('ev_cfg');
+  if (!saved) return;
+  try { cfg = JSON.parse(saved); DATA = (await fetchData()).data; showApp(); } catch (e) { cfg = null; $('loginErr').textContent = e.message; }
+})();
+</script>
+</body>
+</html>
