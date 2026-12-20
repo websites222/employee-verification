@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPPCL Employee Verification</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#e8f4f8;color:#333;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px}
+.container{background:#fff;border-radius:12px;box-shadow:0 8px 16px rgba(0,0,0,.1);width:100%;max-width:750px;padding:30px}
+h1{text-align:center;font-size:28px;color:#000;margin-bottom:20px}
+.logo{width:100%;max-width:450px;height:auto;margin:0 auto 20px;display:block}
+.photo{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid #f1f1f1;margin:0 auto 20px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.2);background:#e3e8ee}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:14px;text-align:left;border:1px solid #e0e0e0;font-size:16px;word-break:break-word}
+th{background:#f9fafb;width:35%}
+td{color:#555}
+tr:hover{background:#f6f6f6}
+.status{padding:8px 18px;border-radius:20px;font-weight:bold;display:inline-block;text-transform:uppercase;color:#fff}
+.status.ok{background:#4caf50}.status.no{background:#f44336}
+.msg{text-align:center;font-size:17px;color:#555;padding:10px}
+.foot{text-align:center;font-size:12px;color:#888;margin-top:18px}
+.loader{width:42px;height:42px;border:5px solid #e0e0e0;border-top-color:#1f4e9c;border-radius:50%;margin:20px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(max-width:768px){.container{padding:20px}h1{font-size:24px}.photo{width:120px;height:120px}th,td{font-size:14px;padding:12px}}
+@media(max-width:480px){body{padding:10px}.container{padding:15px}.photo{width:100px;height:100px}th,td{font-size:13px;padding:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <img src="logo.png" alt="Uttar Pradesh Power Corporation Limited" class="logo">
+  <h1 id="title">Employee Information</h1>
+  <div id="content"><div class="loader"></div></div>
+</div>
+<script>
+// Data file in the same GitHub repo (made by convert.py from the Excel sheet)
+const DATA_URL = 'data.json';
+const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
+
+const content = document.getElementById('content');
+const titleEl = document.getElementById('title');
+
+function showMessage(title, msg) {
+  titleEl.textContent = title;
+  content.innerHTML = '';
+  const p = document.createElement('p'); p.className = 'msg'; p.textContent = msg;
+  content.appendChild(p);
+}
+
+function render(d) {
+  const rows = [['Employee ID', d.empId], ['Name', d.name], ["Father's Name", d.father],
+    ['Designation', d.designation], ['Date of Birth', d.dob], ['Address', d.address],
+    ['Office Address', d.office], ['Aadhar No.', d.aadhar], ['Phone', d.phone], ['Official Email', d.email]];
+  content.innerHTML = '';
+  const img = document.createElement('img');
+  img.className = 'photo'; img.alt = 'Employee Photo';
+  img.onerror = () => { img.onerror = null; img.src = DEFAULT_PHOTO; };
+  img.src = d.photo || DEFAULT_PHOTO;
+  content.appendChild(img);
+  const table = document.createElement('table');
+  const add = (k, v, node) => {
+    const tr = table.insertRow(), th = document.createElement('th');
+    th.textContent = k; tr.appendChild(th);
+    const td = tr.insertCell();
+    if (node) td.appendChild(node); else td.textContent = v || 'N/A';
+  };
+  rows.forEach(r => add(r[0], r[1]));
+  const st = document.createElement('span');
+  const ok = String(d.status || '').trim().toLowerCase() === 'verified';
+  st.className = 'status ' + (ok ? 'ok' : 'no');
+  st.textContent = d.status || 'Unverified';
+  add('Status', '', st);
+  content.appendChild(table);
+  const f = document.createElement('p'); f.className = 'foot';
+  f.textContent = 'This is a system-generated verification of the UPPCL employee ID card.';
+  content.appendChild(f);
+}
+
+(async function () {
+  const id = (new URLSearchParams(location.search).get('id') || '').trim();
+  if (!id) return showMessage('Invalid Link', 'Employee ID missing. Please scan the QR code on the ID card again.');
+  try {
+    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    const all = await res.json();
+    const data = Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
+    if (data) { titleEl.textContent = 'Employee Information'; render(data); }
+    else showMessage('Employee Not Found', 'No record found for ID ' + id + '. This ID card may not be valid.');
+  } catch (e) {
+    showMessage('Unable to Load', 'Could not fetch employee details. Please check your internet connection and try again.');
+  }
+})();
+</script>
+</body>
+</html>
