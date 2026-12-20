@@ -94,7 +94,6 @@ button:disabled{opacity:.5;cursor:wait}
   </div>
   <label>Photo</label>
   <input type="file" id="f_file" accept="image/*">
-  <input id="f_photo" placeholder="ya Drive link / Drive file ID / https image link" style="margin-top:6px">
   <div class="hint">File chunoge to wo encrypt hokar save hogi (auto-resize). Khali chhodo to purani photo rahegi.</div>
   <div class="err" id="formErr"></div>
   <div style="margin-top:14px;display:flex;gap:8px"><button id="saveBtn">Save</button><button class="sec" id="cancelBtn">Cancel</button></div>
@@ -111,7 +110,7 @@ button:disabled{opacity:.5;cursor:wait}
   <div class="two">
     <div><label>Aadhaar No. (12 digit) *</label><input id="c_aadhar" inputmode="numeric" placeholder="1234 5678 9012"><div class="hint" style="margin-top:2px">Ye sirf card ke liye hai, kahin save nahi hota.</div></div>
     <div><label>Employee Signature (file)</label><input type="file" id="c_sign" accept="image/*"></div>
-    <div id="c_photoWrap" class="hide"><label>Photo (file) *</label><input type="file" id="c_photo" accept="image/*"><div class="hint" style="margin-top:2px">Is employee ki photo Drive par hai, yahan se chuno.</div></div>
+    <div id="c_photoWrap" class="hide"><label>Photo (file) *</label><input type="file" id="c_photo" accept="image/*"><div class="hint" style="margin-top:2px">Is employee ki photo save nahi hai, yahan se chuno.</div></div>
   </div>
   <div style="margin:14px 0;padding:12px;background:#f4f7fb;border-radius:8px">
     <b style="font-size:14px">Issuing Authority Signature</b>
@@ -138,6 +137,15 @@ button:disabled{opacity:.5;cursor:wait}
 const $ = id => document.getElementById(id);
 const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
 let cfg = null, M = null, SALT = '', DATA = {}, editing = null;
+const THUMB = {};   // id -> blob URL of decrypted photo
+const thumbObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { thumbObs.unobserve(en.target); loadThumb(en.target); } }), { rootMargin: '200px' }) : null;
+async function loadThumb(im) {
+  const id = im.dataset.id, d = DATA[id]; if (!d || d.photo !== 'enc') return;
+  try {
+    if (!THUMB[id]) THUMB[id] = URL.createObjectURL(new Blob([await photoBytesOf(d)], { type: 'image/jpeg' }));
+    im.src = THUMB[id];
+  } catch (e) { /* keep default avatar */ }
+}
 
 // ---------- crypto ----------
 const te = new TextEncoder(), td = new TextDecoder();
@@ -165,15 +173,6 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = '
 function enc(str) { return b64e(te.encode(str)); }
 function dec(b64) { return td.decode(b64d(b64.replace(/\n/g, ''))); }
 function maskAadhar(a) { const d = String(a || '').replace(/\D/g, ''); return d.length >= 4 ? 'XXXX XXXX ' + d.slice(-4) : ''; }
-function driveToUrl(v) {
-  v = (v || '').trim(); if (!v) return '';
-  if (/^https:\/\/lh3\.googleusercontent\.com\//i.test(v)) return v;
-  let m = v.match(/\/d\/([\w-]{20,})/) || v.match(/[?&]id=([\w-]{20,})/);
-  if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1000';
-  if (/^[\w-]{25,}$/.test(v)) return 'https://lh3.googleusercontent.com/d/' + v + '=w1000';
-  if (/^https:\/\//i.test(v)) return v;
-  return null;
-}
 function siteBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
 function verifyLink(id) { return siteBase() + '?c=' + DATA[id]._token; }
 
@@ -251,7 +250,7 @@ async function migrate(old, sha, pw) {
     const ph = r.photo || '';
     if (ph && !/^https:\/\//i.test(ph)) {
       try { const rr = await fetch(siteBase() + ph.split('?')[0], { cache: 'no-cache' }); if (rr.ok) { await putBinary('p/' + lk + '.bin', await aesEnc(key, new Uint8Array(await rr.arrayBuffer()))); rec.photo = 'enc'; } } catch (x) {}
-    } else if (ph) rec.photoUrl = ph;
+    }
     e[lk] = { u: await encJson(key, rec), a: await encJson(M.adm, { id }) };
   }
   const o = { v: 2, salt: SALT, chk: await encJson(M.adm, { ok: 1 }), e };
@@ -292,7 +291,8 @@ function render() {
   const list = $('list'); list.innerHTML = '';
   ids.forEach(id => {
     const d = DATA[id], r = document.createElement('div'); r.className = 'row';
-    const im = document.createElement('img'); im.src = DEFAULT_PHOTO;
+    const im = document.createElement('img'); im.src = THUMB[id] || DEFAULT_PHOTO; im.dataset.id = id;
+    if (d.photo === 'enc' && !THUMB[id]) { if (thumbObs) thumbObs.observe(im); else loadThumb(im); }
     const info = document.createElement('div'); info.className = 'info';
     const n = document.createElement('div'); n.className = 'n'; n.textContent = d.name || '(no name)';
     const b = document.createElement('span'); const ok = String(d.status).toLowerCase() === 'verified'; b.className = 'badge ' + (ok ? 'ok' : 'no'); b.textContent = d.status || 'Unverified'; n.appendChild(b);
@@ -317,7 +317,7 @@ function openForm(id) {
   F.forEach(k => $('f_' + k).value = d[k] || '');
   if (!id) { $('f_office').value = (Object.values(DATA)[0] || {}).office || ''; $('f_dept').value = 'MVVNL'; $('f_issueDate').value = '01/01/2025'; }
   $('f_aadhar').value = ''; $('aadharHint').textContent = id && d.aadhar ? 'Abhi: ' + d.aadhar + ' (badalna ho tabhi naya likho)' : 'Save par XXXX XXXX 1234 ban jayega, poora number save nahi hota.';
-  $('f_photo').value = ''; $('formModal').classList.add('on');
+  $('formModal').classList.add('on');
 }
 function closeForm() { $('formModal').classList.remove('on'); }
 async function saveForm() {
@@ -330,7 +330,6 @@ async function saveForm() {
   const aRaw = $('f_aadhar').value.replace(/\D/g, '');
   if ($('f_aadhar').value.trim() && aRaw.length !== 12) return err('Aadhar 12 digit ka hona chahiye.');
   const dobV = $('f_dob').value.trim(); if (dobV && !/^\d{2}-\d{2}-\d{4}$/.test(dobV)) return err('DOB DD-MM-YYYY format mein likho.');
-  const link = driveToUrl($('f_photo').value); if (link === null) return err('Photo link samajh nahi aaya.');
   try {
     const file = $('f_file').files[0];
     const bytes = file ? await resizeToJpegBytes(file) : null;
@@ -340,10 +339,9 @@ async function saveForm() {
       address: $('f_address').value.trim(), office: $('f_office').value.trim(),
       aadhar: aRaw ? maskAadhar(aRaw) : (old.aadhar || ''), phone: $('f_phone').value.trim(), email: $('f_email').value.trim(),
       cardNo: $('f_cardNo').value.trim(), dept: $('f_dept').value.trim(), issueDate: $('f_issueDate').value.trim(), appDate: $('f_appDate').value.trim(),
-      status: $('f_status').value, photo: old.photo || '', photoUrl: old.photoUrl || '' };
-    if (link && !bytes) { rec.photoUrl = link; rec.photo = ''; }
+      status: $('f_status').value, photo: old.photo || '', photoUrl: '' };
     await upsert(id, rec, bytes);
-    if (bytes) rec.photoUrl = '';
+    if (bytes) THUMB[id] = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
     closeForm(); render(); toast('Save ho gaya. 1-2 minute mein live.');
   } catch (e) { err(e.message); }
   $('saveBtn').textContent = 'Save'; $('saveBtn').disabled = false;
@@ -353,7 +351,7 @@ async function saveForm() {
 async function delEmp(id) {
   const d = DATA[id];
   if (!confirm('Delete karna hai?\n\n' + d.name + ' (' + id + ')\n\nIska QR "Employee Not Found" dikhayega.')) return;
-  try { await removeEmp(id); render(); toast('Delete ho gaya.'); } catch (e) { toast(e.message); }
+  try { await removeEmp(id); delete THUMB[id]; render(); toast('Delete ho gaya.'); } catch (e) { toast(e.message); }
 }
 
 // ---------- QR / CSV ----------
@@ -470,10 +468,7 @@ async function genCard() {
     else if (d.photo === 'enc') {
       try { const by = await photoBytesOf(DATA[id]); A.photo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([by], { type: 'image/jpeg' })); }); }
       catch (x) { $('c_photoWrap').classList.remove('hide'); return e('Photo load nahi hui. "Photo (file)" mein photo chuno.'); }
-    } else {
-      const src = d.photoUrl || ''; if (!src) { $('c_photoWrap').classList.remove('hide'); return e('Is employee ki photo nahi hai. "Photo (file)" chuno ya Edit se photo daalo.'); }
-      try { A.photo = await urlToDataUrl(src); } catch (x) { $('c_photoWrap').classList.remove('hide'); return e('Ye photo yahan se load nahi hui (Drive link). "Photo (file)" mein photo chuno.'); }
-    }
+    } else { $('c_photoWrap').classList.remove('hide'); return e('Is employee ki photo nahi hai. "Photo (file)" chuno ya Edit se photo upload karo.'); }
     const sf = $('c_sign').files[0]; A.sign = sf ? await fileToDataUrl(sf, 700) : '';
     A.auth = localStorage.getItem('ev_authsign') || '';
     if (!A.auth) toast('Issuing Authority signature abhi save nahi hai.');
