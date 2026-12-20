@@ -344,7 +344,7 @@ function qrRects(text, x, y, size) {
   return '<rect x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (size + 12) + '" height="' + (size + 12) + '" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="' + p + '" fill="#000"/>';
 }
 function fitText(text, x, y, size, maxW, attrs, family) {
-  let s = size; while (s > 12 && textW(text, s + 'px ' + family) > maxW) s -= 0.5;
+  let s = size; while (s > 12 && textW(text, '700 ' + s + 'px ' + family) > maxW) s -= 0.5;
   return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" ' + attrs + '>' + esc(text) + '</text>';
 }
 const SANS = "'Segoe UI','Nirmala UI',Arial,sans-serif", SERIF = "'Times New Roman',serif", HI = "'Nirmala UI','Mangal','Noto Sans Devanagari',sans-serif";
@@ -356,13 +356,13 @@ function frontSvg(d, A) {
   s += '<circle cx="98" cy="92" r="76" fill="#fff"/><image href="' + A.logo + '" x="26" y="20" width="144" height="144"/>';
   s += '<rect x="184" y="15" width="3" height="142" fill="#222"/>';
   s += '<text x="218" y="78" font-size="58" font-weight="700" fill="#28297f" font-family="' + SANS + '" textLength="292" lengthAdjust="spacingAndGlyphs">UTTAR PRADESH</text>';
-  s += '<text x="218" y="138" font-size="52" fill="#FFE41F" font-family="' + SANS + '" textLength="512" lengthAdjust="spacingAndGlyphs">POWER CORPORATION LIMITED</text>';
+  s += '<text x="218" y="138" font-size="52" font-weight="400" fill="#FFE41F" font-family="' + SANS + '" textLength="512" lengthAdjust="spacingAndGlyphs">POWER CORPORATION LIMITED</text>';
   s += '<text x="520" y="208" font-size="34" fill="#2b2f8f" text-anchor="middle" text-decoration="underline" font-family="' + SANS + '">IDENTITY CARD</text>';
   s += '<text x="36" y="240" font-size="24" font-family="' + SERIF + '">ID Card No. :' + esc(d.cardNo || '') + '</text>';
   s += '<text x="1006" y="242" font-size="24" text-anchor="end" font-family="' + SERIF + '">Date Of Issue : ' + esc(d.issueDate || '') + '</text>';
   s += '<defs><clipPath id="ph"><rect x="80" y="308" width="196" height="196"/></clipPath></defs>';
   s += '<image href="' + A.photo + '" x="80" y="308" width="196" height="196" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>';
-  L.forEach((r, i) => { s += '<text x="320" y="' + (336 + i * 44) + '" font-size="36" fill="#222" font-family="' + SANS + '" xml:space="preserve">' + esc(r[0] + (r[1] || '')) + '</text>'; });
+  L.forEach((r, i) => { s += '<text x="320" y="' + (336 + i * 44) + '" font-size="36"' + (i === 0 ? ' font-weight="700"' : '') + ' fill="#222" font-family="' + SANS + '" xml:space="preserve">' + esc(r[0] + (r[1] || '')) + '</text>'; });
   if (A.sign) s += '<image href="' + A.sign + '" x="62" y="540" width="200" height="74" preserveAspectRatio="xMidYMid meet"/>';
   s += '<text x="150" y="632" font-size="24" text-anchor="middle" font-family="' + SERIF + '">Employee Signature</text>';
   if (A.auth) s += '<image href="' + A.auth + '" x="740" y="524" width="200" height="88" preserveAspectRatio="xMidYMid meet"/>';
@@ -373,22 +373,22 @@ function frontSvg(d, A) {
 function backSvg(d, A, link) {
   const f = '36px ' + SANS, maxW = 780;
   let rows = [['Employee No : ' + (d.empId || '')], ['Date of App. : ' + (d.appDate || '')]];
-  const adr = wrap('Address : ' + (d.address || ''), f, maxW); rows.push(adr[0]); adr.slice(1).forEach(l => rows.push(['  ' + l, 1]));
+  const adr = wrap('Address : ' + (d.address || ''), '700 ' + f, maxW), adrN = adr.length; rows.push(adr[0]); adr.slice(1).forEach(l => rows.push(['  ' + l, 1]));
   rows.push(['Aadhaar No. : ' + A.aadhar]); rows.push(['Mobile No : +91 ' + (d.phone || '')]);
   let s = '<rect width="' + CW + '" height="' + CH + '" fill="#fff"/>';
   s += '<circle cx="123" cy="112" r="72" fill="#fff" stroke="#e6e6e6" stroke-width="2"/><image href="' + A.logo + '" x="55" y="44" width="136" height="136"/>';
-  rows.forEach((r, i) => { const txt = Array.isArray(r) ? r[0] : r; s += '<text x="' + (Array.isArray(r) && r[1] ? 392 : 240) + '" y="' + (92 + i * 42) + '" font-size="36" fill="#111" font-family="' + SANS + '" xml:space="preserve">' + esc(Array.isArray(r) && r[1] ? txt.trim() : txt) + '</text>'; });
+  rows.forEach((r, i) => { const txt = Array.isArray(r) ? r[0] : r; s += '<text x="' + (Array.isArray(r) && r[1] ? 392 : 240) + '" y="' + (92 + i * 42) + '" font-size="36"' + (i >= 2 && i < 2 + adrN ? ' font-weight="700"' : '') + ' fill="#111" font-family="' + SANS + '" xml:space="preserve">' + esc(Array.isArray(r) && r[1] ? txt.trim() : txt) + '</text>'; });
   s += qrRects(link, 44, 348, 176);
   s += '<text x="238" y="430" font-size="28" font-weight="700" fill="' + RED + '" font-family="' + HI + '">अनुदेश :</text>';
   ['1- यह पहचान पत्र अहस्तांतरणीय है, यह पहचान पत्र मांगे जाने पर दिखाया जाये!', '2- कार्ड की वैधता जारी होने की तिथि से 5 वर्ष तक की होगी!', '3- स्थानान्तरण/सेवानिवृत्ति पर पहचान पत्र जमा करना अनिवार्य होगा!']
     .forEach((l, i) => { s += fitText(l, 238, 468 + i * 33, 26, 780, 'fill="' + RED + '" font-family="' + HI + '"', HI); });
   s += '<rect y="556" width="' + CW + '" height="100" fill="' + RED + '"/>';
-  const ol = wrap('OFFICE ADDRESS: ' + (d.office || ''), '600 28px ' + SANS, 960);
-  ol.slice(0, 2).forEach((l, i) => { s += '<text x="520" y="' + (594 + i * 34) + '" font-size="28" font-weight="600" text-anchor="middle" fill="#3b0a0c" font-family="' + SANS + '">' + esc(l) + '</text>'; });
+  const ol = wrap('OFFICE ADDRESS: ' + (d.office || ''), '700 28px ' + SANS, 960);
+  ol.slice(0, 2).forEach((l, i) => { s += '<text x="520" y="' + (594 + i * 34) + '" font-size="28" font-weight="700" text-anchor="middle" fill="#3b0a0c" font-family="' + SANS + '">' + esc(l) + '</text>'; });
   s += '<rect x="0.75" y="0.75" width="' + (CW - 1.5) + '" height="' + (CH - 1.5) + '" fill="none" stroke="#999" stroke-width="1.5"/>';
   return s;
 }
-const wrapSvg = (inner, w, h) => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + inner + '</svg>';
+const wrapSvg = (inner, w, h) => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-weight="700">' + inner + '</svg>';
 
 async function genCard() {
   const e = m => { $('cardErr').textContent = m; return false; };
