@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e9c">
+<title>UPPCL Employee Verification</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#e8f0f7;color:#222;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;background:#f4f7fb;box-shadow:0 0 24px rgba(0,0,0,.08)}
+.top{background:#fff;padding:14px 16px;text-align:center;border-bottom:3px solid #f39200}
+.logo{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.hero{background:linear-gradient(#1f4e9c,#2a63bd);color:#fff;text-align:center;padding:18px 16px 140px}
+.hero .t{font-size:13px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+main{padding:0 14px 20px;margin-top:-64px}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:0 16px 8px;text-align:center}
+.photo{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid #fff;margin-top:-56px;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#e3e8ee}
+.name{font-size:21px;font-weight:700;margin-top:10px;line-height:1.25}
+.desig{font-size:15px;color:#555;margin-top:4px}
+.status{display:inline-block;margin:12px 0 14px;padding:7px 18px;border-radius:20px;color:#fff;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.status.ok{background:#2e9e4f}.status.no{background:#e53935}
+.list{text-align:left;border-top:1px solid #eef1f5}
+.item{padding:12px 2px;border-bottom:1px solid #eef1f5}
+.item:last-child{border-bottom:0}
+.k{font-size:12px;color:#7a8696;text-transform:uppercase;letter-spacing:.4px}
+.v{font-size:16px;color:#222;margin-top:3px;word-break:break-word;line-height:1.4}
+.v a{color:#1f4e9c;text-decoration:none}
+.foot{text-align:center;font-size:11.5px;color:#8a94a3;padding:16px 20px 24px}
+.msg{padding:28px 10px;font-size:16px;color:#555;line-height:1.5}
+.msg b{display:block;font-size:20px;color:#222;margin-bottom:8px}
+.loader{width:38px;height:38px;border:4px solid #e0e0e0;border-top-color:#1f4e9c;border-radius:50%;margin:34px auto;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><img src="logo.png" alt="Uttar Pradesh Power Corporation Limited" class="logo"></div>
+  <div class="hero"><div class="t">Employee Verification</div></div>
+  <main><div class="card" id="card"><div class="loader"></div></div></main>
+  <div class="foot">This is a system-generated verification of the UPPCL employee ID card.</div>
+</div>
+<script>
+const DATA_URL = 'data.json';   // made by convert.py from the Excel sheet
+const DEFAULT_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3e8ee"/><circle cx="50" cy="38" r="18" fill="#9aa5b1"/><path d="M14 92c4-22 20-32 36-32s32 10 36 32z" fill="#9aa5b1"/></svg>');
+const card = document.getElementById('card');
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function showMessage(title, msg) {
+  card.innerHTML = '';
+  const m = el('div', 'msg'); m.appendChild(el('b', null, title)); m.appendChild(document.createTextNode(msg));
+  card.appendChild(m);
+}
+
+function render(d) {
+  card.innerHTML = '';
+  const img = el('img', 'photo'); img.alt = 'Employee Photo';
+  img.onerror = () => { img.onerror = null; img.src = DEFAULT_PHOTO; };
+  img.src = d.photo || DEFAULT_PHOTO;
+  card.appendChild(img);
+  card.appendChild(el('div', 'name', d.name || 'N/A'));
+  card.appendChild(el('div', 'desig', d.designation || ''));
+  const ok = String(d.status || '').trim().toLowerCase() === 'verified';
+  card.appendChild(el('div', 'status ' + (ok ? 'ok' : 'no'), d.status || 'Unverified'));
+  const list = el('div', 'list');
+  [['Employee ID', d.empId], ["Father's Name", d.father], ['Date of Birth', d.dob], ['Address', d.address],
+   ['Office Address', d.office], ['Aadhar No.', d.aadhar], ['Phone', d.phone], ['Official Email', d.email]
+  ].forEach(([k, v]) => {
+    const it = el('div', 'item'); it.appendChild(el('div', 'k', k));
+    const val = el('div', 'v');
+    if (k === 'Phone' && v) { const a = el('a', null, v); a.href = 'tel:' + v.replace(/[^\d+]/g, ''); val.appendChild(a); }
+    else if (k === 'Official Email' && v) { const a = el('a', null, v); a.href = 'mailto:' + v; val.appendChild(a); }
+    else val.textContent = v || 'N/A';
+    it.appendChild(val); list.appendChild(it);
+  });
+  card.appendChild(list);
+}
+
+(async function () {
+  const id = (new URLSearchParams(location.search).get('id') || '').trim();
+  if (!id) return showMessage('Invalid Link', 'Employee ID missing. Please scan the QR code on the ID card again.');
+  try {
+    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    const all = await res.json();
+    const d = Object.prototype.hasOwnProperty.call(all, id) ? all[id] : null;
+    if (d) render(d); else showMessage('Employee Not Found', 'No record found for ID ' + id + '. This ID card may not be valid.');
+  } catch (e) {
+    showMessage('Unable to Load', 'Could not fetch employee details. Please check your internet connection and try again.');
+  }
+})();
+</script>
+</body>
+</html>
