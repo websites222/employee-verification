@@ -11,7 +11,7 @@
   "phone": "8948507086",
   "email": "shashi.verma@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11AgzB1m7gc-aBfECEHanSMSE17B6C3kz=w1000?authuser=1/view"
+  "photo": "photos/11000551.jpg"
  },
  "11002107": {
   "empId": "11002107",
@@ -25,7 +25,21 @@
   "phone": "9792304324",
   "email": "ram.shankar3@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11a8Iu-I-THfGPwB4adDT16OWobBcEBAp=w1000?authuser=1/view"
+  "photo": "photos/11002107.jpg"
+ },
+ "11003075": {
+  "empId": "11003075",
+  "name": "Ashish Kumar Chaudhary",
+  "father": "Heeralal",
+  "designation": "Junior Engineer",
+  "dob": "01-12-1980",
+  "address": "566/29Cha/1, Jai Prakash Nagar, Alambagh, Lucknow 226005",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 5877",
+  "phone": "9984538041",
+  "email": "ashish.chaudhary@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/11003075.jpg"
  },
  "11003085": {
   "empId": "11003085",
@@ -39,7 +53,7 @@
   "phone": "9696051625",
   "email": "ashok.pal2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/16_KaY3l-oeRUpM346dUuN-6vvXbGqO4x=w1000?authuser=1/view"
+  "photo": "photos/11003085.jpg"
  },
  "11003247": {
   "empId": "11003247",
@@ -53,7 +67,63 @@
   "phone": "8528013759",
   "email": "dileep.kumar5@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11SARtzQIZxJ0rEUp7vvPRyVBpLEDVUF9=w1000?authuser=1/view"
+  "photo": "photos/11003247.jpg"
+ },
+ "11003432": {
+  "empId": "11003432",
+  "name": "Er. Rahul Kumar Awasthi",
+  "father": "Satish Narayan Awasthi",
+  "designation": "Assistant Engineer",
+  "dob": "24-03-1983",
+  "address": "Vill- Belhan (chhoti) Po- Shivrajpur, Kanpur Nagar 209205",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 3350",
+  "phone": "7905829249",
+  "email": "rahul.awasthi@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/11003432.jpg"
+ },
+ "11003730": {
+  "empId": "11003730",
+  "name": "Er. Rakesh Kumar Maurya",
+  "father": "Lt Ramraj Maurya",
+  "designation": "Assistant Engineer",
+  "dob": "15-07-1977",
+  "address": "16A/426 Vrindavan, Sector-16 Raibareli Road, Lucknow",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 2983",
+  "phone": "8052056525",
+  "email": "rakesh.maurya4@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/11003730.jpg"
+ },
+ "11004513": {
+  "empId": "11004513",
+  "name": "Santosh Kumar",
+  "father": "Ramawadh Ram",
+  "designation": "Junior Engineer",
+  "dob": "05-07-1987",
+  "address": "Todarpur, Pahunchi Urf Madanahi, Ghazipur 233302",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 8528",
+  "phone": "9415901584",
+  "email": "santosh.kumar48@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/11004513.jpg"
+ },
+ "11004576": {
+  "empId": "11004576",
+  "name": "Er. Anil Kumar Verma",
+  "father": "P. S. Verma",
+  "designation": "Assistant Engineer",
+  "dob": "14-03-1983",
+  "address": "479, Aurangabad Jageer Near Jyoti Gas Godam Bijnaur Road, Lucknow 226002",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 6203",
+  "phone": "9161224832",
+  "email": "anil.verma6@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/11004576.jpg"
  },
  "11006827": {
   "empId": "11006827",
@@ -67,7 +137,7 @@
   "phone": "9555155641",
   "email": "nishant.yadav@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/10Pvdm3HpMfdTaIrnE5JHpUCS3NXBvAc8=w1000?authuser=1/view"
+  "photo": "photos/11006827.jpg"
  },
  "14600303": {
   "empId": "14600303",
@@ -81,7 +151,7 @@
   "phone": "8477081035",
   "email": "mayank.anu@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1M-XjuMD-bSPxFfh2HIXAgjfQ5jDC9K7q=w1000?authuser=1/view"
+  "photo": "photos/14600303.jpg"
  },
  "15000430": {
   "empId": "15000430",
@@ -95,7 +165,7 @@
   "phone": "9559238260",
   "email": "vishal.soni@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1AsjdwZVO1FHiwWvVg0QV6QcWqyVXJ_iE=w1000?authuser=1/view"
+  "photo": "photos/15000430.jpg"
  },
  "16600079": {
   "empId": "16600079",
@@ -109,7 +179,35 @@
   "phone": "8787236633",
   "email": "anurag.tripathi@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11AZue0dCEvBMR-whycIhZD5YqTsfK2_V=w1000?authuser=1/view"
+  "photo": "photos/16600079.jpg"
+ },
+ "16600552": {
+  "empId": "16600552",
+  "name": "Rajeev Kumar",
+  "father": "Lt Raj Kumar",
+  "designation": "Executive Assistant",
+  "dob": "07-02-1974",
+  "address": "278 Pitambar Nagar, Unnao 209801",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 1301",
+  "phone": "9670608685",
+  "email": "rajeev.kumar32@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/16600552.jpg"
+ },
+ "16600572": {
+  "empId": "16600572",
+  "name": "Rajesh Kumar Singh",
+  "father": "Raj Naraya Singh",
+  "designation": "Executive Assistant",
+  "dob": "01-06-1969",
+  "address": "282, New Ashutosh Nagar, Krishna Nagar, Kanpur Road, Lucknow",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 7869",
+  "phone": "7007843776",
+  "email": "rajesh.singh15@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/16600572.jpg"
  },
  "16600573": {
   "empId": "16600573",
@@ -123,7 +221,49 @@
   "phone": "9792707757",
   "email": "abhishek.singh23@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/10zAVESl9SQXGXat1eEonD3L4V9cz9V0k=w1000?authuser=1/view"
+  "photo": "photos/16600573.jpg"
+ },
+ "16600574": {
+  "empId": "16600574",
+  "name": "Amber Shukla",
+  "father": "Sesh Kumar Shukla",
+  "designation": "Executive Assistant",
+  "dob": "29-10-1994",
+  "address": "5, L.I.G, Kda Colony, Ganga Vihar Jajmau, Kanpur",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 4177",
+  "phone": "7275590335",
+  "email": "amber.shukla@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/16600574.jpg"
+ },
+ "16600575": {
+  "empId": "16600575",
+  "name": "Raj Bahadur",
+  "father": "Lt. Ram Narayan",
+  "designation": "Executive Assistant",
+  "dob": "30-08-1976",
+  "address": "86/261, Raipurwa Garg Road, Near Anwarganj Post Office, Kanpur 208003",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 5361",
+  "phone": "9935653854",
+  "email": "raj.bahadur2@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/16600575.jpg"
+ },
+ "16600698": {
+  "empId": "16600698",
+  "name": "Arun Kumar Patel",
+  "father": "Satyapal Singh",
+  "designation": "Executive Assistant",
+  "dob": "01-06-1990",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "arun.patel@uppcl.org",
+  "status": "Unverified",
+  "photo": ""
  },
  "16601803": {
   "empId": "16601803",
@@ -137,7 +277,7 @@
   "phone": "9936620232",
   "email": "abhishek.mishra6@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1Og1lpUNgG7GR216KUaMtuBMyrT5IO4Fe=w1000?authuser=1/view"
+  "photo": "photos/16601803.jpg"
  },
  "16601888": {
   "empId": "16601888",
@@ -151,7 +291,7 @@
   "phone": "8090919959",
   "email": "prashant.shukla2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1Rgl3aEvfSqCH3xv09VIf18MRA-D5pqIe=w1000?authuser=1/view"
+  "photo": "photos/16601888.jpg"
  },
  "16601966": {
   "empId": "16601966",
@@ -165,7 +305,21 @@
   "phone": "7054021703",
   "email": "nikhil.bajpai@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/102Z4pNbHK0a2d8_pmtv9mHx_ucF1zhoG=w1000?authuser=1/view"
+  "photo": "photos/16601966.jpg"
+ },
+ "16602086": {
+  "empId": "16602086",
+  "name": "Rohit Kumar",
+  "father": "Lt Ram Narayan",
+  "designation": "Executive Assistant",
+  "dob": "29-07-1999",
+  "address": "E-377, Ravi Khand, Bangla Bazar, Sarojini Nagar, Lucknow 226002",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 2850",
+  "phone": "7007325897",
+  "email": "rohit.kumar27@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/16602086.jpg"
  },
  "17500093": {
   "empId": "17500093",
@@ -179,7 +333,21 @@
   "phone": "8948808808",
   "email": "ambika.prasad3@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1xKNAT5_rvfCgcIg8HL8YIi0YmUapIaWV=w1000?authuser=1/view"
+  "photo": "photos/17500093.jpg"
+ },
+ "17502004": {
+  "empId": "17502004",
+  "name": "Om Prakash Yadav",
+  "father": "Sadanand Yadav",
+  "designation": "Junior Engineer",
+  "dob": "28-12-1965",
+  "address": "3A 463 Hanspuram, Awas Vikas, Kanpur",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 9744",
+  "phone": "8957871590",
+  "email": "om.yadav7@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/17502004.jpg"
  },
  "17601306": {
   "empId": "17601306",
@@ -193,7 +361,49 @@
   "phone": "9451963378",
   "email": "arun.kumar43@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1nWwS_zJQkv2XU2znQEWER6_8QmsBX4PO=w1000?authuser=1/view"
+  "photo": "photos/17601306.jpg"
+ },
+ "17601362": {
+  "empId": "17601362",
+  "name": "Dileep Kumar Kushwaha",
+  "father": "Lt Ganga Sahay Kushwaha",
+  "designation": "Technician",
+  "dob": "12-06-1972",
+  "address": "4 Kabba Kheda, Civil Line, Unnao 209801",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 6004",
+  "phone": "",
+  "email": "dileep.kushwaha@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/17601362.jpg"
+ },
+ "17601384": {
+  "empId": "17601384",
+  "name": "Umesh Kumar Yadav",
+  "father": "",
+  "designation": "Technician",
+  "dob": "",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "umesh.yadav13@uppcl.org",
+  "status": "Unverified",
+  "photo": ""
+ },
+ "17601386": {
+  "empId": "17601386",
+  "name": "Ruddra Pal",
+  "father": "",
+  "designation": "Technician",
+  "dob": "",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "ruddra.pal@uppcl.org",
+  "status": "Unverified",
+  "photo": ""
  },
  "17601402": {
   "empId": "17601402",
@@ -207,7 +417,21 @@
   "phone": "9718698939",
   "email": "",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1VDbHRTSIQgzkeGbbl-xADIrHOda3Pxy7=w1000?authuser=1/view"
+  "photo": "photos/17601402.jpg"
+ },
+ "17601403": {
+  "empId": "17601403",
+  "name": "Manish Kumar",
+  "father": "Jageshwar Prasad",
+  "designation": "Technician",
+  "dob": "21-09-1994",
+  "address": "Vill & Post Amauli,Fatehpur",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 4405",
+  "phone": "9838126787",
+  "email": "manish.kumar26@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/17601403.jpg"
  },
  "17601404": {
   "empId": "17601404",
@@ -221,7 +445,7 @@
   "phone": "7007566089",
   "email": "sanjay.kumar95@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/14GVsA4tGspDsjGH0uTow81gXqbS6cWUk=w1000?authuser=1/view"
+  "photo": "photos/17601404.jpg"
  },
  "17601406": {
   "empId": "17601406",
@@ -235,7 +459,7 @@
   "phone": "8577884980",
   "email": "bidesh.kumar@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1IiorOzq-_WanI5cUPLaN1va9vJ498H7l=w1000?authuser=1/view"
+  "photo": "photos/17601406.jpg"
  },
  "17601407": {
   "empId": "17601407",
@@ -249,7 +473,7 @@
   "phone": "6307831382",
   "email": "pawan.sahu2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1K_wiA6XWpjw2laQeGlviNbb5j0mrc2Sk=w1000?authuser=1/view"
+  "photo": "photos/17601407.jpg"
  },
  "17601408": {
   "empId": "17601408",
@@ -263,7 +487,7 @@
   "phone": "9120306566",
   "email": "abhishek.ahirwar@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1-WR-yNEbg4rkfuCyVu4CSZn71wK_t5Cq=w1000?authuser=1/view"
+  "photo": "photos/17601408.jpg"
  },
  "17601409": {
   "empId": "17601409",
@@ -277,7 +501,7 @@
   "phone": "7007800738",
   "email": "munindra.kumar2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1pWk2g0gf_p9U721r_gO47hDVR9TFIG25=w1000?authuser=1/view"
+  "photo": "photos/17601409.jpg"
  },
  "17601410": {
   "empId": "17601410",
@@ -291,7 +515,7 @@
   "phone": "9889038421",
   "email": "bhanu.singh7@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1MlbY7P1BmZH8uwb51ZYaVJubvDhr3Wgz=w1000?authuser=1/view"
+  "photo": "photos/17601410.jpg"
  },
  "17601411": {
   "empId": "17601411",
@@ -305,7 +529,7 @@
   "phone": "7376920671",
   "email": "ashish.verma6@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1UUUghD_2ZdWxo-jF_5faBOO80dhnYKsG=w1000?authuser=1/view"
+  "photo": "photos/17601411.jpg"
  },
  "17601412": {
   "empId": "17601412",
@@ -318,8 +542,8 @@
   "aadhar": "XXXX XXXX 4664",
   "phone": "9559581687",
   "email": "santosh.kumar57@uppcl.org",
-  "status": "Unverified",
-  "photo": "https://lh3.googleusercontent.com/d/12agI3gYYozcHHkbiBiCIwRuN5Rj6mJc0=w1000?authuser=1/view"
+  "status": "Verified",
+  "photo": "photos/17601412.jpg"
  },
  "17601413": {
   "empId": "17601413",
@@ -332,8 +556,8 @@
   "aadhar": "XXXX XXXX 1511",
   "phone": "7054152136",
   "email": "sateesh.kumar5@uppcl.org",
-  "status": "Unverified",
-  "photo": "https://lh3.googleusercontent.com/d/1QXmooxz0vwlhePZRE8Pc6d_VIux3jfcp=w1000?authuser=1/view"
+  "status": "Verified",
+  "photo": "photos/17601413.jpg"
  },
  "17601414": {
   "empId": "17601414",
@@ -347,7 +571,7 @@
   "phone": "8922028008",
   "email": "vishal.gupta@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1zFkqTNFlH-MvSa04KFrheBI5aZ7-jJXK=w1000?authuser=1/view"
+  "photo": "photos/17601414.jpg"
  },
  "17601416": {
   "empId": "17601416",
@@ -361,7 +585,7 @@
   "phone": "7905699200",
   "email": "shiv.nath@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1Mdndu_Ddr4K4IZsn3AJq9Q9yo_qYljz_=w1000?authuser=1/view"
+  "photo": "photos/17601416.jpg"
  },
  "17601417": {
   "empId": "17601417",
@@ -375,7 +599,7 @@
   "phone": "9455744646",
   "email": "ankur.awasthi2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1I38pgC3Guy-2bM7h79dc3TLG4VsGbNVA=w1000?authuser=1/view"
+  "photo": "photos/17601417.jpg"
  },
  "17601419": {
   "empId": "17601419",
@@ -389,7 +613,21 @@
   "phone": "9795734630",
   "email": "anil.kumar96@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1TQs3LAqwIjWlbwlV7HgZC_7f-EpX2R5n=w1000?authuser=1/view"
+  "photo": "photos/17601419.jpg"
+ },
+ "17601420": {
+  "empId": "17601420",
+  "name": "Ashish Kumar Vishwakarm",
+  "father": "Kamlesh Kumar Vishwakarma",
+  "designation": "Technician",
+  "dob": "10-03-1983",
+  "address": "Vill & Post Miyaganj, Unnao 209827",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "XXXX XXXX 5235",
+  "phone": "8303090037",
+  "email": "ashish.vishwakarm@uppcl.org",
+  "status": "Verified",
+  "photo": "photos/17601420.jpg"
  },
  "17601422": {
   "empId": "17601422",
@@ -403,7 +641,63 @@
   "phone": "8948229000",
   "email": "amrit.yadav2@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1Q5TQ1FEFd4pPEICgDnlOAjPs52kSm-GG=w1000?authuser=1/view"
+  "photo": "photos/17601422.jpg"
+ },
+ "17601423": {
+  "empId": "17601423",
+  "name": "Santosh Kumar Varma",
+  "father": "Lt. Ram Chandra",
+  "designation": "Coolie",
+  "dob": "02-03-1982",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "",
+  "status": "Unverified",
+  "photo": ""
+ },
+ "17601424": {
+  "empId": "17601424",
+  "name": "Karun Kumar",
+  "father": "Lt. Shankar Lal",
+  "designation": "Coolie",
+  "dob": "25-11-1983",
+  "address": "545, Kalyani Devi, Civil Line, Unnao 209801",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "8736930494",
+  "email": "",
+  "status": "Unverified",
+  "photo": ""
+ },
+ "17601426": {
+  "empId": "17601426",
+  "name": "Ramesh Chandra Rawat",
+  "father": "Lt. Uday Veer Singh",
+  "designation": "Coolie",
+  "dob": "04-04-1996",
+  "address": "Vill- Himmatpur Po- Banigoan, Unnao 209825",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "8400929292",
+  "email": "N/A",
+  "status": "Unverified",
+  "photo": ""
+ },
+ "17601771": {
+  "empId": "17601771",
+  "name": "Anand Kumar Yadav",
+  "father": "",
+  "designation": "Technician",
+  "dob": "",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "anand.yadav6@uppcl.org",
+  "status": "Unverified",
+  "photo": ""
  },
  "17601806": {
   "empId": "17601806",
@@ -417,7 +711,7 @@
   "phone": "7271969193",
   "email": "ram.awadh4@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11Qlq0rPd6Cz-5G5gFCKtCTlzPiZiWqhP=w1000?authuser=1/view"
+  "photo": "photos/17601806.jpg"
  },
  "17601818": {
   "empId": "17601818",
@@ -431,7 +725,21 @@
   "phone": "8009009906",
   "email": "alok.dubey@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11DZiAAdfsxhH-UlttDoOYpIn6w6gMsXG=w1000?authuser=1/view"
+  "photo": "photos/17601818.jpg"
+ },
+ "17601853": {
+  "empId": "17601853",
+  "name": "Laxmi Kant",
+  "father": "",
+  "designation": "Technician",
+  "dob": "",
+  "address": "",
+  "office": "Office of Executive Engineer, EDD-Purwa, Near 33/11 KV Purwa Power House, Purwa, Unnao 209825",
+  "aadhar": "",
+  "phone": "",
+  "email": "laxmi.kant4@uppcl.org",
+  "status": "Unverified",
+  "photo": ""
  },
  "17603817": {
   "empId": "17603817",
@@ -445,7 +753,7 @@
   "phone": "9450097016",
   "email": "basant.lal3@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11B-owfCvqtbTDdJ5xdFlX1FS6giAr5D6=w1000?authuser=1/view"
+  "photo": "photos/17603817.jpg"
  },
  "17604039": {
   "empId": "17604039",
@@ -459,7 +767,7 @@
   "phone": "9140570682",
   "email": "avihaas.srivastava@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11AuiTVf8puhgv0AYnfmVWRVNdp40-PTl=w1000?authuser=1/view"
+  "photo": "photos/17604039.jpg"
  },
  "17604329": {
   "empId": "17604329",
@@ -473,7 +781,7 @@
   "phone": "8299742696",
   "email": "ramesh.prasad@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1a4UZ2_ZFxw4MPdtIqVtUvVku84jPCG02=w1000?authuser=1/view"
+  "photo": "photos/17604329.jpg"
  },
  "17604331": {
   "empId": "17604331",
@@ -487,7 +795,7 @@
   "phone": "7607613855",
   "email": "aman.vishwakarma@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1p5E5k34XtbZaBwKi0f0t1bUXwDJzkY4P=w1000?authuser=1/view"
+  "photo": "photos/17604331.jpg"
  },
  "17604698": {
   "empId": "17604698",
@@ -501,7 +809,7 @@
   "phone": "9580035100",
   "email": "altaf.ahamad@uppcl.org",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/1-VcGIMhzAbV6cY3pXscj6H7Jejwci2uR=w1000?authuser=1/view"
+  "photo": "photos/17604698.jpg"
  },
  "17604738": {
   "empId": "17604738",
@@ -515,6 +823,6 @@
   "phone": "7800924408",
   "email": "",
   "status": "Verified",
-  "photo": "https://lh3.googleusercontent.com/d/11At4E86ylk6y0R_ge2qOAXd1VKKGHtjW=w1000?authuser=1/view"
+  "photo": "photos/17604738.jpg"
  }
 }
